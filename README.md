@@ -31,6 +31,7 @@
 ```
 tl-db635a-ha/
 ├── README.md                    本文件
+├── setup_wizard.py              交互式配置向导（自动生成全套部署文件）
 ├── secrets.example.json         凭据模板（复制为 secrets.json 后填写）
 ├── scripts/
 │   └── doorbell_wake_ha.py      唤醒脚本（纯标准库，部署到 /config/scripts/）
@@ -50,7 +51,20 @@ tl-db635a-ha/
     └── 02-抓包方法.md             如何抓取自己设备的凭据
 ```
 
-## 快速开始
+## 快速开始（推荐用向导）
+
+不想手动改配置？运行交互式向导，它会自动问你几个问题并生成全套可部署文件：
+
+```bash
+python3 setup_wizard.py
+```
+
+向导会依次询问云 API 凭据、猫眼 IP/RTSP 密码、网络参数、观看时长，
+然后在 `output/` 目录生成 `secrets.json`、`go2rtc.yaml`、
+`configuration_snippet.yaml`、`automations_snippet.yaml`、`dashboard_card.yaml`
+以及一份 `README_部署说明.md`。按说明复制到 HAOS 即可，无需手动改 YAML。
+
+**手动部署**则按下面两步：
 
 1. **抓凭据**：按 [`docs/02-抓包方法.md`](docs/02-抓包方法.md) 从物联 App 抓取签名密钥、Account-Token、Device ID 等，填入 `secrets.json`。
 2. **部署**：按 [`docs/01-配置指南.md`](docs/01-配置指南.md) 安装 go2rtc、WebRTC Camera，上传脚本与配置。
