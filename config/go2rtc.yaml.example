@@ -1,0 +1,31 @@
+# ============================================================
+# go2rtc 流配置 —— 放到 /config/go2rtc.yaml（不是加载项 options 页）
+# 改完必须重启 go2rtc 加载项才生效。
+#
+# 情报（Frida hook + RTSP 探测确认）：
+#   RTSP     : rtsp://<CAMERA_IP>:554/stream1
+#   凭据     : <RTSP_USER> / <RTSP_PASSWORD>（见 secrets.json）
+#   视频编码 : H.265/HEVC（浏览器 WebRTC 普遍不支持，需转码）
+#   音频编码 : PCMU/8000
+#
+# 关键坑：
+#   X  rtsp://...#video=h264#audio=pcmu     参数被忽略，仍是 H265
+#   O  ffmpeg:rtsp://...#video=h264#audio=pcmu   显式 ffmpeg 源才真转码
+#
+# 下面 URL 里的 <...> 请替换为 secrets.json 中的对应值。
+# ============================================================
+
+streams:
+  doorbell: ffmpeg:rtsp://<RTSP_USER>:<RTSP_PASSWORD>@<CAMERA_IP>:554/stream1#video=h264#audio=pcmu
+
+# 备用 A：不转码（仅浏览器确实支持 H.265 WebRTC 时）
+#   doorbell: rtsp://<RTSP_USER>:<RTSP_PASSWORD>@<CAMERA_IP>:554/stream1
+#
+# 备用 B：降转码负载（老机器可试，但实测偶发 HEVC 解码错误）
+#   doorbell: ffmpeg:rtsp://<RTSP_USER>:<RTSP_PASSWORD>@<CAMERA_IP>:554/stream1#video=h264#audio=pcmu#width=1280
+
+# 验证（先唤醒设备）：
+#   curl -o /tmp/f.jpg 'http://127.0.0.1:1984/api/frame.jpeg?src=doorbell'
+#     -> 约几十 KB JPEG 即正常
+#   DESCRIBE rtsp://127.0.0.1:8554/doorbell
+#     -> a=rtpmap:96 H264/90000 + a=rtpmap:97 PCMU/8000

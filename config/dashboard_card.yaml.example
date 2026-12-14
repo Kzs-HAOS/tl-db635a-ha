@@ -1,0 +1,30 @@
+# ============================================================
+# 直接粘贴到仪表盘（YAML 模式）的卡片
+# 前置：go2rtc 加载项、WebRTC Camera 组件、集成实例、自动化均已就绪
+# ============================================================
+type: vertical-stack
+cards:
+  - type: button
+    name: 刷新门口实时画面
+    icon: mdi:refresh
+    icon_height: 36px
+    show_state: false
+    tap_action:
+      action: call-service
+      service: input_button.press
+      target:
+        entity_id: input_button.doorbell_refresh
+
+  - type: conditional
+    conditions:
+      - entity: input_boolean.doorbell_live
+        state: "on"
+    card:
+      type: custom:webrtc-camera
+      url: doorbell
+      server: http://localhost:1984
+      ui: true
+      muted: true
+      media: video,audio
+      style: |
+        ha-card { aspect-ratio: 16 / 9; }

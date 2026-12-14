@@ -1,0 +1,49 @@
+# ============================================================
+# 若使用 automations.yaml（Split 模式），把这两条追加到列表末尾。
+# 同时确保 configuration.yaml 里有：
+#   automation: !include automations.yaml
+# ============================================================
+
+- id: doorbell_live_start
+  alias: 门口猫眼 - 刷新并开启实时画面
+  description: 点击刷新 -> 唤醒休眠猫眼 -> 等流就绪 -> 显示画面 + 5 分钟倒计时
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id: input_button.doorbell_refresh
+  action:
+    # 1. 先关旧画面，避免卡片在设备还没醒时去连 554
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.doorbell_live
+    - service: timer.cancel
+      target:
+        entity_id: timer.doorbell_live
+    # 2. 调云端 API 唤醒设备（p2p + relay）
+    - service: shell_command.doorbell_wake
+    # 3. 等 2 秒让 RTSP 就绪
+    - delay: "00:00:02"
+    # 4. 打开画面卡片（webrtc-camera 通过 go2rtc 拉流）
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.doorbell_live
+    # 5. 启动 5 分钟倒计时
+    - service: timer.start
+      target:
+        entity_id: timer.doorbell_live
+      data:
+        duration: "00:05:00"
+
+- id: doorbell_live_stop
+  alias: 门口猫眼 - 5 分钟后关闭实时画面
+  description: 倒计时结束隐藏卡片，WebRTC 断开，猫眼停止推流并休眠
+  mode: single
+  trigger:
+    - platform: event
+      event_type: timer.finished
+      event_data:
+        entity_id: timer.doorbell_live
+  action:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.doorbell_live

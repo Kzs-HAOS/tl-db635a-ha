@@ -1,0 +1,21 @@
+# 凭据文件——绝不提交
+secrets.json
+**/secrets.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 抓包产物
+*.pcap
+*.pcapng
+capture/
+logs/
+*.log
+
+# 本地环境
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,29 @@
+# ============================================================
+# 把以下内容合并进 HA 的 configuration.yaml
+# 如果已有 input_boolean / timer / input_button / shell_command
+# 顶层键，请把实体复制进对应键里，不要重复写顶层键名。
+# ============================================================
+
+input_button:
+  doorbell_refresh:
+    name: 刷新门口画面
+    icon: mdi:refresh
+
+input_boolean:
+  doorbell_live:
+    name: 猫眼实时画面
+    icon: mdi:eye
+
+timer:
+  doorbell_live:
+    name: 猫眼画面倒计时
+    duration: "00:05:00"
+
+# 唤醒脚本：两个文件都要放到 /config/scripts/
+#   doorbell_wake_ha.py
+#   secrets.json
+shell_command:
+  doorbell_wake: "python3 /config/scripts/doorbell_wake_ha.py"
+
+# 触发 WebRTC Camera 组件注册前端资源与 WS 接口
+webrtc:
